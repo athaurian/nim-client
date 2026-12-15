@@ -1,15 +1,15 @@
 # nim-client
 
-`nim-client` is a shared Python package that provides a common interface for applications using NVIDIA NIM services in my PDF processing ecosystem. It is intended to prevent individual applications from maintaining separate implementations of the same client functionality.
+`nim-client` is a shared Python package that gives my PDF ecosystem projects one NVIDIA NIM client instead of a separate copy in each. A fix or a behavior change lands once, in one place, and every consumer picks it up.
 
-The package is currently used by two projects:
+I use it in two projects:
 
-- **[calpdf](https://github.com/athaurian/calpdf):** a PDF toolkit.
-- **[pdf-eval-harness](https://github.com/athaurian/pdf-eval-harness):** a harness for evaluating PDF processing workflows.
+- **[calpdf](https://github.com/athaurian/calpdf):** my PDF toolkit.
+- **[pdf-eval-harness](https://github.com/athaurian/pdf-eval-harness):** my harness for evaluating PDF processing workflows.
 
 ## Purpose
 
-The client provides reusable functionality for:
+The client covers the work my applications would otherwise repeat:
 
 - Sending chat requests to NVIDIA NIM.
 - Parsing documents through NVIDIA's document parsing endpoint.
@@ -18,10 +18,8 @@ The client provides reusable functionality for:
 
 ## Configuration
 
-Applications using this package remain responsible for configuring their model identifiers and endpoint URLs. The package defines the default NVIDIA document parsing endpoint URL centrally in `nimclient.client`, avoiding duplicated defaults across applications.
+Consumers keep ownership of their model identifiers and endpoint URLs. The default NVIDIA document parsing endpoint lives in one place, `nimclient.client`, so no consumer has to duplicate it.
 
 ## Installation
 
-The consuming projects currently install `nim-client` as a local editable path dependency. This allows them to use the shared package directly from the local source tree during development.
-
-Publishing a versioned package is not yet part of the current setup.
+Both projects install `nim-client` as a local editable path dependency during development, which keeps them pointed at the shared source tree. A published package may come later. For now, the source tree is the distribution mechanism.
