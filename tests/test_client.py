@@ -43,6 +43,44 @@ def test_chat_retries_on_429(monkeypatch: pytest.MonkeyPatch) -> None:
     assert len(calls) == 2
 
 
+def test_chat_reply_keeps_model_and_usage() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "model": "vendor/model-1",
+                "choices": [{"message": {"content": "hi"}}],
+                "usage": {
+                    "prompt_tokens": 3,
+                    "completion_tokens": 1,
+                    "total_tokens": 4,
+                },
+            },
+        )
+
+    client = _client(handler)
+    reply = client.chat_reply("m", [{"role": "user", "content": "hello"}])
+    assert reply.content == "hi"
+    assert reply.model == "vendor/model-1"
+    assert reply.usage == {
+        "prompt_tokens": 3,
+        "completion_tokens": 1,
+        "total_tokens": 4,
+    }
+
+
+def test_chat_reply_leaves_missing_fields_none() -> None:
+    client = _client(
+        lambda request: httpx.Response(
+            200, json={"choices": [{"message": {"content": "hi"}}]}
+        )
+    )
+    reply = client.chat_reply("m", [{"role": "user", "content": "hello"}])
+    assert reply.content == "hi"
+    assert reply.model is None
+    assert reply.usage is None
+
+
 def test_chat_raises_after_retries(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("nimclient.client.time.sleep", lambda *_: None)
 

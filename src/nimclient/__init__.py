@@ -2,6 +2,7 @@
 
 from nimclient.client import (
     DEFAULT_PARSE_URL,
+    ChatReply,
     DocumentClient,
     NimClient,
     NimError,
@@ -15,6 +16,7 @@ from nimclient.client import (
 
 __all__ = [
     "DEFAULT_PARSE_URL",
+    "ChatReply",
     "DocumentClient",
     "NimClient",
     "NimError",

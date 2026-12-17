@@ -68,6 +68,19 @@ class NimError(RuntimeError):
     """Raised when the NIM API cannot complete a request."""
 
 
+@dataclass(frozen=True)
+class ChatReply:
+    """One chat completion with the reply text, model, and token usage.
+
+    ``model`` and ``usage`` stay None when the API response omits them, so
+    downstream reports include only fields the API sent.
+    """
+
+    content: str
+    model: str | None = None
+    usage: dict[str, Any] | None = None
+
+
 class DocumentClient(Protocol):
     """The client methods the stages need, so tests can pass a fake."""
 
@@ -330,6 +343,27 @@ class NimClient:
         response, or a missing or non-string content value. There is no
         fallback text.
         """
+        return self.chat_reply(
+            model,
+            messages,
+            max_tokens=max_tokens,
+            temperature=temperature,
+        ).content
+
+    def chat_reply(
+        self,
+        model: str,
+        messages: list[dict[str, Any]],
+        *,
+        max_tokens: int = 2048,
+        temperature: float = 0.0,
+    ) -> ChatReply:
+        """Run one chat completion and keep the model and usage it reports.
+
+        The error conditions match :meth:`chat`. ``model`` comes from the
+        response, not from the request, and ``usage`` is the raw token
+        accounting object when the API includes one.
+        """
         payload = {
             "model": model,
             "messages": messages,
@@ -351,7 +385,13 @@ class NimClient:
             )
         if not isinstance(content, str):
             raise NimError(f"unexpected response shape: {_shorten(data)}")
-        return content
+        reported_model = data.get("model")
+        usage = data.get("usage")
+        return ChatReply(
+            content=content,
+            model=reported_model if isinstance(reported_model, str) else None,
+            usage=usage if isinstance(usage, dict) else None,
+        )
 
     def parse_page(
         self,
