@@ -458,8 +458,8 @@ class NimClient:
         return resolved
 
     def _request(self, method: str, path: str, **kwargs: Any) -> httpx.Response:
-        # The slot is held only around the actual request. Retry sleeps run
-        # outside the slot so a backing-off worker cannot starve the others.
+        # The slot covers only the actual request. Retry sleeps run outside
+        # the slot so a backing-off worker cannot starve the others.
         # Only timeout, network, and retryable protocol failures retry.
         # Invalid URLs and other permanent protocol errors fail at once.
         for attempt in range(self._max_retries + 1):
